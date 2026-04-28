@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Saponin — dishwashing grease triage{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>Why is this still dirty?</h1>
+    <p>Saponin turns surfactant chemistry into a practical mechanism card: wetting, emulsification, softening, dwell, shear, rinse, mineral film, or material safety.</p>
+  </div>
+  <aside class="safety"><strong>Safety first:</strong> never mix bleach with acids/vinegar, ammonia, degreasers, or unknown products. Escalate if fumes, burns, or respiratory irritation occur.</aside>
+</section>
+<form method="post" action="/analyze" class="triage-form">
+  <fieldset><legend>1. Item and surface</legend>
+    <label>Label <input name="label" value="greasy pan"></label>
+    <label>Material <select name="material">{% for m in materials %}<option value="{{m.value}}">{{m.value.replace('_',' ')}}</option>{% endfor %}</select></label>
+    <label>Heat tolerance <select name="heat_tolerance"><option>normal</option><option>low</option><option>high</option></select></label>
+    <label>Abrasive tolerance <select name="abrasive_tolerance"><option>normal</option><option>low</option><option>high</option></select></label>
+    <label class="check"><input type="checkbox" name="food_contact" value="true" checked> food-contact item</label>
+    <label class="check"><input type="checkbox" name="scratched" value="true"> scratched or rough surface</label>
+  </fieldset>
+  <fieldset><legend>2. Soil</legend>
+    <label>Soil class <select name="soil_class">{% for s in soils %}<option value="{{s.value}}">{{s.value.replace('_',' ')}}</option>{% endfor %}</select></label>
+    <label>Oil load <input type="range" min="0" max="5" name="oil_level" value="3"></label>
+    <label>Baked-on rank <input type="range" min="0" max="5" name="baked_on_rank" value="0"></label>
+    <label>Mineral rank <input type="range" min="0" max="5" name="mineral_rank" value="0"></label>
+    <label>Pigment rank <input type="range" min="0" max="5" name="pigment_rank" value="0"></label>
+    <label>Age hours <input type="number" min="0" max="10000" name="age_hours" value="2"></label>
+    <label class="check"><input type="checkbox" name="prior_heat" value="true"> repeatedly heated/baked</label>
+    <label class="check"><input type="checkbox" name="water_beads" value="true"> water beads or cleaner pulls away</label>
+    <label class="check"><input type="checkbox" name="slippery_after_rinse" value="true"> slippery after rinse</label>
+    <label class="check"><input type="checkbox" name="cloudy_or_white_film" value="true"> cloudy/white film</label>
+  </fieldset>
+  <fieldset><legend>3. Water and attempt</legend>
+    <label>Hardness <select name="hardness">{% for h in hardnesses %}<option value="{{h.value}}">{{h.value}}</option>{% endfor %}</select></label>
+    <label>Temperature available <select name="temperature_available">{% for t in temps %}<option value="{{t.value}}">{{t.value}}</option>{% endfor %}</select></label>
+    <label>Rinse access <select name="rinse_access">{% for r in rinses %}<option value="{{r.value}}">{{r.value}}</option>{% endfor %}</select></label>
+    <label>Detergent dose <select name="detergent_dose">{% for d in doses %}<option value="{{d.value}}">{{d.value}}</option>{% endfor %}</select></label>
+    <label>Dwell minutes <input type="number" min="0" max="1440" name="dwell_minutes" value="2"></label>
+    <label>Tool <select name="agitation_tool">{% for tool in tools %}<option value="{{tool.value}}">{{tool.value.replace('_',' ')}}</option>{% endfor %}</select></label>
+    <label>Water used <select name="water_temp_used">{% for t in temps %}<option value="{{t.value}}">{{t.value}}</option>{% endfor %}</select></label>
+    <label>Rinse quality <select name="rinse_quality"><option>normal</option><option>weak</option><option>thorough</option></select></label>
+    <div class="wide"><span>Additives used</span>{% for a in additives %}<label class="pill"><input type="checkbox" name="additives_used" value="{{a.value}}" {% if a.value == 'dish_detergent' %}checked{% endif %}> {{a.value.replace('_',' ')}}</label>{% endfor %}</div>
+    <label class="check"><input type="checkbox" name="spotting_history" value="true"> hard-water spotting history</label>
+    <label class="check"><input type="checkbox" name="pre_scraped" value="true"> pre-scraped</label>
+    <label class="check"><input type="checkbox" name="greasy_sponge_reused" value="true"> greasy sponge reused</label>
+    <label class="check"><input type="checkbox" name="skin_sensitive" value="true"> skin/respiratory sensitivity</label>
+    <label class="check"><input type="checkbox" name="child_pet_exposure" value="true"> child/pet exposure concern</label>
+  </fieldset>
+  <button type="submit">Build mechanism card</button>
+</form>
+<section>
+  <h2>Sample cases</h2>
+  <div class="cards">{% for case in samples %}<article><h3>{{case.title}}</h3><p>{{case.description}}</p><a href="/api/samples/{{case.slug}}">View JSON report</a></article>{% endfor %}</div>
+</section>
+{% endblock %}

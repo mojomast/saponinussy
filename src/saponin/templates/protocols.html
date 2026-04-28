@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Saponin protocols{% endblock %}
+{% block content %}
+<h1>Reusable household cleaning cards</h1>
+<p>Use these as one-variable experiments: change only temperature, dwell, detergent dose, shear, rinse, or material-safe additive at a time.</p>
+<div class="cards">{% for slug, protocol in protocols.items() %}<article><h2>{{protocol.title}}</h2><ol>{% for step in protocol.steps %}<li>{{step}}</li>{% endfor %}</ol><code>{{slug}}</code></article>{% endfor %}</div>
+{% endblock %}

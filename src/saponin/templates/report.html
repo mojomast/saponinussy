@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Saponin report{% endblock %}
+{% block content %}
+<section class="report">
+  <h1>Mechanism card for {{ triage.item.label }}</h1>
+  <p class="diagnosis">Primary diagnosis: <strong>{{ report.primary_diagnosis }}</strong></p>
+  {% if report.safety_warnings %}<div class="danger"><h2>Stop / safety warnings</h2><ul>{% for w in report.safety_warnings %}<li>{{w}}</li>{% endfor %}</ul></div>{% endif %}
+  {% if report.material_warnings %}<div class="warn"><h2>Material guardrails</h2><ul>{% for w in report.material_warnings %}<li>{{w}}</li>{% endfor %}</ul></div>{% endif %}
+  <div class="grid two">
+    <article><h2>Safe next step</h2><p>{{ report.safe_next_step }}</p></article>
+    <article><h2>Why the previous attempt failed</h2><p>{{ report.why_previous_failed }}</p></article>
+    <article><h2>One-variable trial</h2><p>{{ report.one_variable_trial }}</p></article>
+    <article><h2>Micelles, dose, and rinse</h2><p>{{ report.detergent_guidance }}</p><p>{{ report.rinse_guidance }}</p></article>
+  </div>
+  <h2>Scores</h2>
+  <div class="scoregrid">
+    {% for name, value in report.scores.model_dump().items() %}<div><span>{{name.replace('_',' ')}}</span><meter min="0" max="100" value="{{value}}"></meter><b>{{value}}</b></div>{% endfor %}
+  </div>
+  <h2>Missing mechanisms</h2>
+  <ul class="chips">{% for m in report.missing_mechanisms %}<li>{{m}}</li>{% endfor %}</ul>
+  {% if protocol %}<section class="protocol"><h2>{{protocol.title}}</h2><ol>{% for step in protocol.steps %}<li>{{step}}</li>{% endfor %}</ol></section>{% endif %}
+  <h2>Always avoid</h2><ul>{% for a in report.avoid %}<li>{{a}}</li>{% endfor %}</ul>
+  <p class="note">{{ report.chemistry_note }}</p>
+  {% if report.escalation %}<p class="escalation"><strong>Escalation:</strong> {{ report.escalation }}</p>{% endif %}
+  <p><a href="/">Analyze another item</a></p>
+</section>
+{% endblock %}
